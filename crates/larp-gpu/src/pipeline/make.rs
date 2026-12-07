@@ -1112,6 +1112,9 @@ fn budgeted_wait(
         Some(_) if is_quad_variant => BudgetedWait::SkipQuadVariant,
         Some(d) if dropped_frame == NO_DROPPED_FRAME => BudgetedWait::Wait(d),
         Some(_) if frame <= dropped_frame => BudgetedWait::SkipInFlight,
+        // Ours (LARP_PIPELINE_SKIP_UNTIL_MADE=1): later frames keep skipping until the worker made it,
+        // never the full wait that freezes the game on a pipeline first met in play.
+        Some(_) if skip_until_made() => BudgetedWait::SkipInFlight,
         _ => BudgetedWait::DefaultPath,
     }
 }
@@ -1189,6 +1192,15 @@ fn run_budgeted_wait(
 fn parse_wait_budget(raw: Option<&str>) -> Option<Duration> {
     let ms = raw?.trim().parse::<u64>().ok()?;
     (ms > 0).then(|| Duration::from_millis(ms))
+}
+
+/// `LARP_PIPELINE_SKIP_UNTIL_MADE=1` (ours, 2026-12-06, with `LARP_PIPELINE_WAIT_MS`): a non-lasting
+/// graphics pipeline not made within the frame's budget keeps losing its draws until its worker has made it,
+/// instead of the full wait from the second ask on: an object shows up to a second late, the game never
+/// freezes on a pipeline first met in play (RTX 5060 walks: 3-7 waits of 0.5-1.4 s per 10 min without it).
+fn skip_until_made() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| std::env::var("LARP_PIPELINE_SKIP_UNTIL_MADE").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// Opt-in per-frame wait budget (`LARP_PIPELINE_WAIT_MS=<ms>`) for
