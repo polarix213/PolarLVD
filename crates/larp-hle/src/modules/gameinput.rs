@@ -1892,6 +1892,11 @@ mod host {
 
     /// Asks XInput about every slot that had no pad when last asked.
     fn empty_slots() {
+        // Ours: `LARP_NO_XINPUT=1` (bench) never takes an XInput pad, e.g. one whose stick lies pressed.
+        static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *OFF.get_or_init(|| std::env::var("LARP_NO_XINPUT").is_ok_and(|v| v.trim() == "1")) {
+            return;
+        }
         for (slot, connected) in CONNECTED.iter().enumerate() {
             if connected.load(Ordering::Relaxed) {
                 continue;
