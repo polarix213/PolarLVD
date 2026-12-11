@@ -4544,8 +4544,10 @@ fn insert_entry<S>(
     }
 }
 
-fn unregister_from<'a, S: 'a>(
-    lock: impl FnOnce() -> std::sync::RwLockWriteGuard<'a, BTreeMap<(u64, usize), Entry<S>>>,
+// ours: any write guard of the table (the BufferIndex wrapper `Buffers` derefs to the map;
+// `buffers_mut` drops the index under the lock, so it is rebuilt after this removal).
+fn unregister_from<S, G: std::ops::DerefMut<Target = BTreeMap<(u64, usize), Entry<S>>>>(
+    lock: impl FnOnce() -> G,
     resource: usize,
     start: u64,
     on_change: impl FnOnce(u64, u64),
@@ -4568,8 +4570,20 @@ fn unregister_from<'a, S: 'a>(
 /// The title released it; lists that still hold its copy keep it alive, and
 /// any copy still stored in the table is retired outside `BUFFERS.write()`.
 pub(crate) fn unregister(resource: usize, start: u64) {
+    struct MapMut(std::sync::RwLockWriteGuard<'static, Buffers>);
+    impl std::ops::Deref for MapMut {
+        type Target = BTreeMap<(u64, usize), Entry>;
+        fn deref(&self) -> &Self::Target {
+            &self.0
+        }
+    }
+    impl std::ops::DerefMut for MapMut {
+        fn deref_mut(&mut self) -> &mut Self::Target {
+            &mut self.0
+        }
+    }
     unregister_from(
-        buffers_mut,
+        || MapMut(buffers_mut()),
         resource,
         start,
         crate::descriptor::stage::changed,

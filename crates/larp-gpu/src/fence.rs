@@ -211,34 +211,61 @@ extern "system" fn set_event_on_completion(this: This, value: u64, event: *mut c
             }
         });
     }
-    let mut waiters = fence.waiters.lock().unwrap_or_else(|e| e.into_inner());
+    // ours (port of PR 2009): lock-free fast path when the fence has already reached `value`.
     if fence.value.load(Ordering::Acquire) >= value {
         set_event(event as usize);
         return S_OK;
     }
-    waiters.push((value, event as usize));
-    #[cfg(feature = "diagnostics")]
-    crate::copystat::fence_asked(event as usize);
+    let reached_now = {
+        let mut waiters = fence.waiters.lock().unwrap_or_else(|e| e.into_inner());
+        if fence.value.load(Ordering::Acquire) >= value {
+            true
+        } else {
+            waiters.push((value, event as usize));
+            #[cfg(feature = "diagnostics")]
+            crate::copystat::fence_asked(event as usize);
+            false
+        }
+    };
+    // Win32 SetEvent outside the waiters lock.
+    if reached_now {
+        set_event(event as usize);
+    }
     S_OK
 }
 /// Moves the fence to `value` and sets the events that waited for it.
 pub(crate) fn set(this: This, value: u64) {
     let fence = fence(this);
+    // ours (port of PR 2009): value publication and waiter selection stay under the lock
+    // (no lost wakeup across a fence rewind); the Win32 SetEvent calls run after it is dropped.
+    let mut inline = [0usize; 8];
+    let mut inline_len = 0usize;
+    let mut overflow: Vec<usize> = Vec::new();
     let mut waiters = fence.waiters.lock().unwrap_or_else(|e| e.into_inner());
     fence.value.store(value, Ordering::Release);
     wake_address((&raw const fence.value).cast());
-    crate::framewaits::reached(this as usize, value);
-    waiters.retain(|&(wanted, event)| {
-        let reached = wanted <= value;
-        if reached {
-            set_event(event);
-            #[cfg(feature = "diagnostics")]
-            crate::copystat::fence_set(event);
-        }
-        !reached
-    });
+    if !waiters.is_empty() {
+        waiters.retain(|&(wanted, event)| {
+            let reached = wanted <= value;
+            if reached {
+                if inline_len < inline.len() {
+                    inline[inline_len] = event;
+                    inline_len += 1;
+                } else {
+                    overflow.push(event);
+                }
+            }
+            !reached
+        });
+    }
     drop(waiters);
     fence.changed.notify_all();
+    crate::framewaits::reached(this as usize, value);
+    for &event in inline[..inline_len].iter().chain(overflow.iter()) {
+        set_event(event);
+        #[cfg(feature = "diagnostics")]
+        crate::copystat::fence_set(event);
+    }
 }
 pub(crate) extern "system" fn signal(this: This, value: u64) -> HRESULT {
     set(this, value);
