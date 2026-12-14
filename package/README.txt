@@ -6,6 +6,7 @@ You need YOUR OWN unpacked copy of the game. No game files are included.
 
 HOW TO LAUNCH
 1. Unzip this PolarLVD folder anywhere (not in Program Files), e.g. C:\Games\PolarLVD.
+   Do NOT unzip the "Source code" zip into the same folder: the game refuses to start there.
 2. Double-click "PolarLVD Launcher.exe".
    - It finds your game folder by itself (or click Browse and pick the folder with
      game_scarlett_master.exe) and shows your game version.

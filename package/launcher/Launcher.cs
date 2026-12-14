@@ -99,7 +99,31 @@ class LauncherForm : Form
         gpuLabel.Text = gpuName.Length > 0 ? string.Format("{0}, {1} GB", gpuName, Math.Round(vramMb / 1024.0)) : "Graphics card not detected";
 
         if (!File.Exists(Engine)) { SetStatus("bin\\PolarLVD.exe is missing: unzip the whole PolarLVD folder again.", bad); playBtn.Enabled = false; }
-        Shown += delegate { FindGame(); };
+        Shown += delegate { CheckSourceMarker(); FindGame(); };
+    }
+
+    // The engine refuses to write caches inside a source checkout (a folder holding ".larp-root"). That happens
+    // when the source code zip was unzipped into the same folder as this package: offer to remove the marker.
+    void CheckSourceMarker()
+    {
+        for (var d = new DirectoryInfo(root); d != null; d = d.Parent)
+        {
+            var marker = Path.Combine(d.FullName, ".larp-root");
+            if (!File.Exists(marker)) continue;
+            var r = MessageBox.Show(this,
+                "This PolarLVD folder is inside a copy of the source code (found " + marker + ").\n\n"
+                + "The game refuses to start there (\"inside the larp source tree\"). This happens when the \"Source code\" zip "
+                + "was unzipped into the same folder as the FULL package.\n\nDelete the .larp-root marker file now? "
+                + "(Or click No and move the PolarLVD folder somewhere else, e.g. C:\\Games\\PolarLVD.)",
+                "PolarLVD", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (r == DialogResult.Yes)
+            {
+                try { File.Delete(marker); SetStatus("Source marker removed: you can press PLAY.", good); }
+                catch (Exception ex) { SetStatus("Could not delete " + marker + ": " + ex.Message, bad); }
+            }
+            else SetStatus("Move the PolarLVD folder out of the source code folder, then start the launcher again.", warn);
+            return;
+        }
     }
 
     Label MakeLabel(string text, int x, int y, Font f, Color c)
