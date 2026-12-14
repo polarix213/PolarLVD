@@ -1974,7 +1974,7 @@ pub(super) mod tests {
         View {
             layout: ListLayout::new(&lines, 1, 0.0),
             chinese: false,
-            title: "LARP SETTINGS".into(),
+            title: "POLARLVD SETTINGS".into(),
             playtime: Some("Session 0:15   Total 2:30".into()),
             tabs: (0..7).map(|i| format!("TAB NUMBER {i}")).collect(),
             tab: 5,

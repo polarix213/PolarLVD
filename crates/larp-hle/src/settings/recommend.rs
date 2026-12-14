@@ -287,9 +287,9 @@ pub fn propose(hw: &Hardware, heap: Option<Option<u32>>) -> Proposal {
         }
         // The budgets: never above what the card has.
         if tier <= Tier::Gb8 {
-            lines.push(line(Menu, "stream_budget", "default", Always, "recommend.why.stream_default", "larp findings (stream budget above the card's share ends in eviction and a frame-rate collapse; one under the title's pool starves streaming, #4320); settings-by-spec values from 2000 to 4500 disagree"));
+            lines.push(line(Menu, "stream_budget", "default", Always, "recommend.why.stream_default", "PolarLVD findings (stream budget above the card's share ends in eviction and a frame-rate collapse; one under the title's pool starves streaming, #4320); settings-by-spec values from 2000 to 4500 disagree"));
         } else {
-            lines.push(line(Menu, "stream_budget", "default", AboveMb(hw.vram_mb / 2), "recommend.why.stream_default", "larp findings: a stream budget near the card's memory ends in eviction"));
+            lines.push(line(Menu, "stream_budget", "default", AboveMb(hw.vram_mb / 2), "recommend.why.stream_default", "PolarLVD findings: a stream budget near the card's memory ends in eviction"));
         }
         if hw.vram_mb > 0 {
             lines.push(line(Menu, "card_budget", "default", AboveMb(hw.vram_mb), "recommend.why.card_default", "a VRAM limit above the card's memory limits nothing; v1.3.0 release notes (AMD)"));
