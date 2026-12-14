@@ -18,7 +18,7 @@ if (-not (Test-Path -LiteralPath $gameFile)) {
 $gameDir = (Get-Content -LiteralPath $gameFile -Raw).Trim()
 $game = Join-Path $gameDir 'game_scarlett_master.exe'
 if (-not (Test-Path -LiteralPath $game)) {
-    Write-Host "game_scarlett_master.exe not found in $gameDir. Run ""Setup PolarLVD.cmd"" again." -ForegroundColor Red
+    Write-Host "game_scarlett_master.exe not found in $gameDir. Pick it again in PolarLVD Launcher.exe (Browse)." -ForegroundColor Red
     Read-Host 'Press Enter to close' | Out-Null; exit 1
 }
 if (-not $Check -and (Get-Process PolarLVD -ErrorAction SilentlyContinue)) {

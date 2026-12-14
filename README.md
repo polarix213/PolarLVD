@@ -10,10 +10,10 @@ It's built on LarpCity `main` (11994ed), which itself comes from VIctory. On top
 
 1. Download **`PolarLVD-op10-FULL-win64.zip`** from [Releases](https://github.com/polarix213/PolarLVD/releases/latest) (not "Source code").
 2. Unzip the `PolarLVD` folder anywhere outside Program Files.
-3. Double-click **`Setup PolarLVD.cmd`** once: pick your unpacked game folder (the one with `game_scarlett_master.exe`). On NVIDIA cards, click Yes when Windows asks for admin rights: it raises the NVIDIA shader heap (prevents the `0x887A0005` crash after loading).
-4. Play with **`Play PolarLVD.cmd`** (any card), or **`Play PolarLVD - 60 FPS (RTX 40-50).cmd`** (30 fps rendered + DLSS frame generation 2x).
+3. Double-click **`PolarLVD Launcher.exe`**. It finds your unpacked game folder by itself (or **Browse** to the folder with `game_scarlett_master.exe`), shows your game version, and offers a **GTA VI - PolarLVD** icon on your desktop that starts the game directly.
+4. Pick a mode (**Standard**, or **60 FPS** with DLSS frame generation on RTX 40/50) and press **PLAY**. On NVIDIA cards the first PLAY asks once for admin rights to raise the NVIDIA shader heap (prevents the `0x887A0005` crash after loading).
 
-Saves, settings, shader cache, logs and save backups all stay inside the `PolarLVD` folder. In game: F10 settings, F9 fps panel, Alt+Enter fullscreen. You need your own copy of the game; none is included.
+Saves, settings, shader cache, logs and save backups all stay inside the `PolarLVD` folder. In game: F10 settings, F9 fps panel, Alt+Enter fullscreen. You need your own copy of the game; none is included. The launcher isn't code-signed: if SmartScreen warns, click "More info" then "Run anyway" (source: `package/launcher/Launcher.cs`).
 
 ## Current release: op10
 

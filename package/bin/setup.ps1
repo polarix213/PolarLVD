@@ -48,5 +48,5 @@ if (-not ($gpus -match 'NVIDIA')) {
 }
 
 Write-Host ''
-Write-Host 'Done. Start the game with "Play PolarLVD.cmd".' -ForegroundColor Green
+Write-Host 'Done. Start the game with "PolarLVD Launcher.exe".' -ForegroundColor Green
 Read-Host 'Press Enter to close' | Out-Null
