@@ -1,0 +1,11 @@
+Third-party files included unchanged (signed by their vendors):
+
+bin\D3D12\D3D12Core.dll        Microsoft DirectX 12 Agility SDK - Microsoft Corporation
+                               https://devblogs.microsoft.com/directx/directx12agility/
+bin\dlss\nvngx_dlss.dll        NVIDIA DLSS Super Resolution - NVIDIA Corporation
+bin\dlss\nvngx_dlssg.dll       NVIDIA DLSS Frame Generation - NVIDIA Corporation
+                               https://github.com/NVIDIA/DLSS (NVIDIA RTX SDKs license)
+bin\fsr\amd_fidelityfx_*.dll   AMD FidelityFX Super Resolution - Advanced Micro Devices
+                               https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK (MIT)
+
+These files are the property of their respective owners and are redistributed under their own terms.

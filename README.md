@@ -6,6 +6,15 @@ It's built on LarpCity `main` (11994ed), which itself comes from VIctory. On top
 
 **This repository contains no game files, code or assets.** You need your own copy of the game. It isn't affiliated with or endorsed by the game's developer or publisher.
 
+## How to launch (plug and play)
+
+1. Download **`PolarLVD-op10-FULL-win64.zip`** from [Releases](https://github.com/polarix213/PolarLVD/releases/latest) (not "Source code").
+2. Unzip the `PolarLVD` folder anywhere outside Program Files.
+3. Double-click **`Setup PolarLVD.cmd`** once: pick your unpacked game folder (the one with `game_scarlett_master.exe`). On NVIDIA cards, click Yes when Windows asks for admin rights: it raises the NVIDIA shader heap (prevents the `0x887A0005` crash after loading).
+4. Play with **`Play PolarLVD.cmd`** (any card), or **`Play PolarLVD - 60 FPS (RTX 40-50).cmd`** (30 fps rendered + DLSS frame generation 2x).
+
+Saves, settings, shader cache, logs and save backups all stay inside the `PolarLVD` folder. In game: F10 settings, F9 fps panel, Alt+Enter fullscreen. You need your own copy of the game; none is included.
+
 ## Current release: op10
 
 op10 = op9 + three shadow fixes from LarpCity `main` (below). The frame rates below were measured on op9; op10 changes only shadow shaders, so they should be about the same, but op10 hasn't been measured yet.
