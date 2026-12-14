@@ -35,7 +35,7 @@ Settings: `--console series-x --stream-budget 2800`, 1080p output, DLSS upscaler
 2. **Shadow perf**: the `.take(64)` backward scan is replaced by an O(log n) `BufferIndex` segment tree (port of LarpCity PR 1969, author credited).
 3. **Fence**: lock-free fast path, with `SetEvent` called outside the lock (port of LarpCity PR 2009).
 4. **`LARP_NO_XINPUT=1`**: ignores XInput pads (for benchmarks).
-5. The window title and log show `PolarLVD op10`.
+5. The window title, the log, the F10 settings menu and its texts show PolarLVD.
 
 ### What op10 adds on top of op9
 
@@ -53,7 +53,9 @@ Internal names haven't changed, so existing setups keep working: the `LARP_*` va
 cargo build --release
 ```
 
-To get `PolarLVD op10` in the title, set the environment variable `LARP_BUILD=op10` before building. The output is `target\release\larp.exe`; the release zip ships it as `PolarLVD.exe`.
+To get `PolarLVD op10` in the title, set the environment variable `LARP_BUILD=op10` before building. The output is `target\release\larp.exe`; the release zip ships it as `PolarLVD.exe`. The replacement shaders are compiled into `target\shader-replace\` by the same build.
+
+To make the plug-and-play package: copy the `package\` folder, put `PolarLVD.exe` and the whole `target\shader-replace\` tree in its `bin\`, and add the `dlss\`, `fsr\` and `D3D12\` runtime DLLs listed in `package\THIRD-PARTY.txt`.
 
 ## License
 
