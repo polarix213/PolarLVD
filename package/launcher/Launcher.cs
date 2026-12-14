@@ -321,23 +321,53 @@ class LauncherForm : Form
                 "PolarLVD", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
             if (r != DialogResult.OK) return false;
         }
-        try
+        string output;
+        int code = RunNvProfile("--mb " + mb + " --exe PolarLVD.exe", out output);
+        if (code != 0 && output.IndexOf("already belongs to existing NVIDIA profile", StringComparison.OrdinalIgnoreCase) >= 0)
+            code = RunNvProfile("--mb " + mb + " --exe PolarLVD.exe --allow-existing-profile", out output);   // larp.exe/PolarLVD.exe already in another profile (LarpCity, Profile Inspector)
+        if (code == int.MinValue) { SetStatus("NVIDIA fix skipped (administrator rights refused).", warn); return false; }
+        if (code != 0)
         {
-            var psi = new ProcessStartInfo(Engine, "nv-profile --mb " + mb + " --exe PolarLVD.exe") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Bin };
-            using (var p = Process.Start(psi))
-            {
-                p.WaitForExit();
-                if (p.ExitCode != 0) { SetStatus("NVIDIA fix failed (code " + p.ExitCode + "). Try again with the NVIDIA fix link.", warn); return false; }
-            }
-            ini["nvheap"] = mb.ToString(); SaveIni();
-            SetStatus("NVIDIA shader heap set to " + mb + " MB.", good);
-            return true;
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            SetStatus("NVIDIA fix skipped (administrator rights refused).", warn);
+            SetStatus("NVIDIA fix failed (code " + code + "). Details: logs\\nv-profile.log", warn);
+            MessageBox.Show(this, "The NVIDIA fix failed (code " + code + "):\n\n" + Tail(output, 12) + "\n\n(Ctrl+C copies this message.)", "PolarLVD", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
+        ini["nvheap"] = mb.ToString(); SaveIni();
+        SetStatus("NVIDIA shader heap set to " + mb + " MB.", good);
+        return true;
+    }
+
+    // Runs bin\PolarLVD.exe nv-profile <args> as administrator; its output goes to logs\nv-profile.log.
+    // Returns the exit code, or int.MinValue when the admin prompt was refused.
+    int RunNvProfile(string args, out string output)
+    {
+        output = "";
+        var log = Path.Combine(Dir("logs"), "nv-profile.log");
+        try { File.Delete(log); } catch { }
+        try
+        {
+            var cmd = "/c \"\"" + Engine + "\" nv-profile " + args + " > \"" + log + "\" 2>&1\"";
+            var psi = new ProcessStartInfo("cmd.exe", cmd) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Bin };
+            int code;
+            using (var p = Process.Start(psi)) { p.WaitForExit(); code = p.ExitCode; }
+            try { output = File.ReadAllText(log); } catch { }
+            return code;
+        }
+        catch (System.ComponentModel.Win32Exception) { return int.MinValue; }
+    }
+
+    static string Tail(string text, int lines)
+    {
+        var all = (text ?? "").Replace("\r", "").Split('\n');
+        var keep = new List<string>();
+        for (int i = all.Length - 1; i >= 0 && keep.Count < lines; i--) if (all[i].Trim().Length > 0) keep.Insert(0, all[i].TrimEnd());
+        return keep.Count > 0 ? string.Join("\n", keep.ToArray()) : "(no output)";
+    }
+
+    static string ReadShared(string path)
+    {
+        try { using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) using (var r = new StreamReader(fs)) return r.ReadToEnd(); }
+        catch { return ""; }
     }
 
     // ---------- play ----------
@@ -409,7 +439,12 @@ class LauncherForm : Form
                 playBtn.Enabled = true; playBtn.Text = "PLAY";
                 WindowState = FormWindowState.Normal; Activate();
                 if (code == 0) SetStatus("Game closed. Saves backed up.", good);
-                else SetStatus("Game stopped (code " + code + "). Saves backed up. Log: logs folder.", warn);
+                else
+                {
+                    SetStatus("Game stopped (code " + code + "). Saves backed up. Log: logs folder.", warn);
+                    MessageBox.Show(this, "The game stopped (code " + code + "). Last lines of the log:\n\n" + Tail(ReadShared(logPath), 15)
+                        + "\n\nFull log: " + logPath + "\n(Ctrl+C copies this message.)", "PolarLVD", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             });
         };
     }
